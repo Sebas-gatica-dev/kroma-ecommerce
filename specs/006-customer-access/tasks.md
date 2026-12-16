@@ -1,0 +1,18 @@
+# Tareas
+
+| ID | RF | Responsable | Depende de | Zona | Criterio | Estado |
+| --- | --- | --- | --- | --- | --- | --- |
+| T-01 | RF-01,RF-02 | Implementer | Cliente fixture/WordPresslocal | rutas/header/customer.css | Navegación local y nombre real | Verificada |
+| T-02 | RF-03,RF-04 | Implementer/Reviewer | T-01 | auth BFF/plugin/tests | CSRF/origen/roles/logout revocado reales | Verificada |
+| T-03 | RF-05 | Reviewer | T-02 | pruebas/documentos | Guards y límites documentados; compilación correcta | Verificada |
+| T-04 | RF-05 | Coordinator/operador | HTTPS/revisión | Configuración futura | Rate distribuido/transporte/despliegue revisado | Pendiente |
+
+| T-05 | RF-07,RF-08,RF-09 | Implementer/Reviewer | Cliente Woo local | módulos Google/BFF/plugin auth | Estado/PKCE/claims y puente firmado con rechazo de replay y email ocupado (alcance: política + puente local/sintético; callback BFF en vivo → T-06, identidad de checkout desde servidor → T-07) | Verificada (sandbox local) |
+| T-06 | RF-07,RF-10 | Operador/Reviewer | Cliente OAuth Google y consentimiento | Configuración privada | Inicio/cancelación/callback real Google, usuario customer y logout comprobados | Pendiente |
+| T-07 | RF-06,RF-09 | Implementer checkout | T-05 y contrato de checkout | Unidad de checkout asignada | Compra invitada y autenticada usan identidad validada; no confían ID navegador | En curso |
+
+| T-08 | RF-11 | Implementer | — (documental; reutiliza matriz sembrada en 002) | docs/customer-access.md | Documenta `/wp-admin` como único acceso administrativo nativo y la matriz de roles con capacidades (administrator conserva manage_options/install_plugins/edit_users; shop_manager productos sin esas; editor editorial sin edit_products; customer solo compra); registra que el icono de cliente no publica enlace administrativo | Verificada |
+| T-09 | RF-11 | Implementer/Reviewer | T-08 | apps/storefront/src (customer-access.tsx, site-header.tsx si cambia) | Grep en `apps/storefront/src` no devuelve `href`/`window.location`/`redirect` a `/wp-admin` ni `wp-login.php`; el icono apunta sólo a `/mi-cuenta`; typecheck y grep pasan sin Docker | Verificada |
+| T-10 | RF-12 | Implementer/Reviewer | T-09 y WordPress local (Docker) | apps/storefront/tests/customer-access-live.mjs (extensión) | En WordPress/Next reales: login con sdd-admin/sdd-shop-manager/sdd-editor en /api/auth/login → 401; bearer de cliente contra /wp-json/kroma-auth/v1/session devuelve id/name y el usuario de WordPress tiene rol customer sin edit_posts/manage_woocommerce (rol verificado en servidor; la respuesta pública es {id,name}); GET /wp-admin/ con sólo la cookie kroma_customer redirige a wp-login.php (302) sin renderizar administrador | Verificada (sandbox local, 2026-12-12) |
+| T-11 | RF-12 | Reviewer | T-10 | wordpress/tests/customer-admin-separation-native.mjs | Login nativo de sdd-admin en /wp-login.php con redirect_to /wp-admin/ responde 302 y entra; la sesión nativa no emite kroma_customer y una sesión de cliente activa no habilita ni bloquea /wp-admin (límite: no prueba lectura interna de kroma_customer por WordPress) | Verificada (sandbox local, 2026-12-12) |
+| T-12 | RF-01 | Implementer/Reviewer | T-01, T-09 | apps/storefront/src/styles/customer.css, components/customer-access.tsx, app/ingresar/page.tsx, app/mi-cuenta/page.tsx | Pulido de /ingresar y /mi-cuenta: enlaces secundarios en lista con objetivo ≥44 px (ya no pegados), CTA con el patrón figma-action existente, sin desborde a 1440/390 en anónimo y autenticado, foco visible; sin cambio de lógica CSRF/origen/login/logout; no hay frame de ingreso en Figma (no es fidelidad 1:1) | Verificada localmente |

@@ -1,0 +1,247 @@
+{
+  "fileKey": "IaA4pNzxbyPdoO9Yz9c1IF",
+  "nodeId": "3:2",
+  "source": "figma-official-mcp",
+  "capturedOn": "2026-11-29",
+  "version": null,
+  "assets": [
+    {
+      "alias": "imgPruebaLogo1",
+      "nodeIds": [
+        "7:23"
+      ],
+      "path": "apps/storefront/public/design/brand-logo.png",
+      "sha256": "43060bb5bd33251733c8e0a13c7741689dfd8410463baacfb2c7b5506ab2ce3f"
+    },
+    {
+      "alias": "imgVisa1",
+      "nodeIds": [
+        "61:91",
+        "65:119"
+      ],
+      "path": "apps/storefront/public/design/visa.png",
+      "sha256": "a18100049dec9552e4ec52daa482efd73a6bad4965681a23d1b9de66e068630c"
+    },
+    {
+      "alias": "imgMercadoPago1",
+      "nodeIds": [
+        "61:97",
+        "65:122"
+      ],
+      "path": "apps/storefront/public/design/mercado-pago.png",
+      "sha256": "6e5eb1a14c49643cbffa881b49008375a672dad69672a03071931e00eca0fad7"
+    },
+    {
+      "alias": "imgMastercardLogo1",
+      "nodeIds": [
+        "61:104",
+        "65:125"
+      ],
+      "path": "apps/storefront/public/design/mastercard.png",
+      "sha256": "e4781f42853b97d5415c6e9896118760bdbe1c880f4fc1e2ebd1eabbe7272886"
+    },
+    {
+      "alias": "imgNaranjaX1",
+      "nodeIds": [
+        "65:108",
+        "65:128"
+      ],
+      "path": "apps/storefront/public/design/naranja-x.png",
+      "sha256": "d42eb38519866ad712ad4bbc05b9f7a674ba36779597a32f357921b2fa37eb96"
+    },
+    {
+      "alias": "imgImage1",
+      "nodeIds": [
+        "65:131"
+      ],
+      "path": "apps/storefront/public/design/correo-argentino.png",
+      "sha256": "54a1321496a54510fa527df2791fd601ee726895a0c646096a3e8523a4c2ef93"
+    },
+    {
+      "alias": "imgRectangle12",
+      "nodeIds": [
+        "15:75"
+      ],
+      "path": "apps/storefront/public/design/featured-banner.svg",
+      "sha256": "c9d45429bad160f40951c6b541d7dc24243840b61d6d3ce69b6d49e5f9d0a6eb"
+    },
+    {
+      "alias": "imgQuickDelivery",
+      "nodeIds": [
+        "15:83"
+      ],
+      "path": "apps/storefront/public/design/delivery.svg",
+      "sha256": "2192d424b57faf0e14271e465a986c95cd6a18dd061455168b8b48014872a84b"
+    },
+    {
+      "alias": "imgMoney",
+      "nodeIds": [
+        "15:96"
+      ],
+      "path": "apps/storefront/public/design/payment.svg",
+      "sha256": "9fbfa994f50a7a76b442558dd9e58d02d0b92b28daa9cb1d48f10b0ce1822788"
+    },
+    {
+      "alias": "imgStore",
+      "nodeIds": [
+        "15:101"
+      ],
+      "path": "apps/storefront/public/design/made-to-order.svg",
+      "sha256": "41adc741c42a977980356f7cf385d58affc9f4269aadd87aea443131ed24f447"
+    },
+    {
+      "alias": "imgCarrito",
+      "nodeIds": [
+        "42:107"
+      ],
+      "path": "apps/storefront/public/design/cart.svg",
+      "sha256": "a7da47cf7911ee3b6b3a0ef6d489c10aaa84b6c709ed824352a20f74a86ed8eb"
+    },
+    {
+      "alias": "imgCuenta",
+      "nodeIds": [
+        "42:115"
+      ],
+      "path": "apps/storefront/public/design/account.svg",
+      "sha256": "a6f8a2c44aa5c42944920e4b97fd4adac04874c4ef5daf8c731d00d241acbbc4"
+    },
+    {
+      "alias": "imgArrowDown",
+      "nodeIds": [
+        "42:126",
+        "42:138"
+      ],
+      "path": "apps/storefront/public/design/chevron.svg",
+      "sha256": "0c0156a93040f68b96a9aec439443a55785e0b6db54488f9469cba797f03ff2b"
+    },
+    {
+      "alias": "imgSearch",
+      "nodeIds": [
+        "42:142"
+      ],
+      "path": "apps/storefront/public/design/search.svg",
+      "sha256": "1f518127d3d1fca3d53bf1aed658f3773fbfda7cd36702d62f217debf109199a"
+    },
+    {
+      "alias": "imgRectangle14",
+      "nodeIds": [
+        "61:85"
+      ],
+      "path": "apps/storefront/public/design/footer-background.svg",
+      "sha256": "d19b2e110d873e62223cba6fa388a8ad4dbaeac46f63fe08bdd422749767b0a4"
+    },
+    {
+      "alias": "imgClock",
+      "nodeIds": [
+        "106:8"
+      ],
+      "path": "apps/storefront/public/design/new-106-8-imgClock.svg",
+      "sha256": "59771bd0912134a2346d8805be605fbf851b70ccaa88ba8043438ef1af219b6b"
+    },
+    {
+      "alias": "imgCreditCard",
+      "nodeIds": [
+        "106:8"
+      ],
+      "path": "apps/storefront/public/design/new-106-8-imgCreditCard.svg",
+      "sha256": "a41b20a36405edae98ca11abc432b6c005d4e1173f12db7bbb4bb2dc99f4d5f3"
+    },
+    {
+      "alias": "imgHangtag",
+      "nodeIds": [
+        "106:8"
+      ],
+      "path": "apps/storefront/public/design/new-106-8-imgHangtag.svg",
+      "sha256": "9a3d4229b129171b148084716c269e2120805c49bcb9090582e65d56f2fe5a9d"
+    },
+    {
+      "alias": "imgPin",
+      "nodeIds": [
+        "106:8"
+      ],
+      "path": "apps/storefront/public/design/new-106-8-imgPin.svg",
+      "sha256": "9b1ff8d64322dc628a9fce67387760fbfbd15339118b28555d641537b2ed6da6"
+    },
+    {
+      "alias": "imgQuickDelivery",
+      "nodeIds": [
+        "106:8"
+      ],
+      "path": "apps/storefront/public/design/new-106-8-imgQuickDelivery.svg",
+      "sha256": "0353e8ebfafa762e0f94b049bce1a16ba185b35ab0cbbb7ca1387fe94a787571"
+    },
+    {
+      "alias": "imgQuickDelivery1",
+      "nodeIds": [
+        "106:8"
+      ],
+      "path": "apps/storefront/public/design/new-106-8-imgQuickDelivery1.svg",
+      "sha256": "17d10d585a8ac51a65d22e472bf17791bc0e992f6440ed978c67d57fa9f88810"
+    },
+    {
+      "alias": "imgRectangle15",
+      "nodeIds": [
+        "106:8"
+      ],
+      "path": "apps/storefront/public/design/new-106-8-imgRectangle15.svg",
+      "sha256": "5c64fe87ab16c29bd727b61e4e09137d48010bc4f3d424e191db576abb6f90fc"
+    },
+    {
+      "alias": "imgClose",
+      "nodeIds": [
+        "141:2"
+      ],
+      "path": "apps/storefront/public/design/new-141-2-imgClose.svg",
+      "sha256": "237ba75f797a80eb0323940b82453f51d67a6c61f2795a6f11a197502e107621"
+    },
+    {
+      "alias": "imgRectangle15",
+      "nodeIds": [
+        "141:2"
+      ],
+      "path": "apps/storefront/public/design/new-141-2-imgRectangle15.svg",
+      "sha256": "5c64fe87ab16c29bd727b61e4e09137d48010bc4f3d424e191db576abb6f90fc"
+    },
+    {
+      "alias": "imgRectangle30",
+      "nodeIds": [
+        "141:2"
+      ],
+      "path": "apps/storefront/public/design/new-141-2-imgRectangle30.svg",
+      "sha256": "2c8cfcafd10f2bfa3eb572e5b466aff635a846929f1275d4a0f6b5242aeed1f6"
+    },
+    {
+      "alias": "imgTrash",
+      "nodeIds": [
+        "141:2"
+      ],
+      "path": "apps/storefront/public/design/new-141-2-imgTrash.svg",
+      "sha256": "f43e122fd60ccb429efc72b55e1b761040130d8a9df104f01283fd7cfd414dfa"
+    },
+    {
+      "alias": "imgArrowLeft",
+      "nodeIds": [
+        "143:91"
+      ],
+      "path": "apps/storefront/public/design/new-143-91-imgArrowLeft.svg",
+      "sha256": "edb09a8d6a8ab6219ff5bae34f1d0d930cd26bfab3575248b837144d95173ee8"
+    },
+    {
+      "alias": "imgArrowDown3",
+      "nodeIds": [
+        "94:8"
+      ],
+      "path": "apps/storefront/public/design/new-94-8-imgArrowDown3.svg",
+      "sha256": "c86c8149903c79ae7c9564e40a10b8f7aa9e1b0f2c758e855cc43c2610ba4a57"
+    },
+    {
+      "alias": "imgRectangle12",
+      "nodeIds": [
+        "94:8"
+      ],
+      "path": "apps/storefront/public/design/new-94-8-imgRectangle12.svg",
+      "sha256": "87a77d2c5ec2bc248285e0b7eb0515fd573b8635947c4a600448e7183bc7f566"
+    }
+  ],
+  "latestIncrement": "2026-12-07"
+}

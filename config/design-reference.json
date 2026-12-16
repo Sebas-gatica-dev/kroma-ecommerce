@@ -1,0 +1,31 @@
+{
+  "status": "user-approved-final",
+  "approvedOn": "2026-11-30",
+  "source": "user-provided-frame",
+  "fileKey": "IaA4pNzxbyPdoO9Yz9c1IF",
+  "nodeId": "3:2",
+  "imagePath": "figma-refs/private/approved/kroma-final-2026-11-30.png",
+  "width": 2880,
+  "height": 6634,
+  "referenceViewport": {
+    "width": 1440,
+    "height": 3317
+  },
+  "sha256": "16ca9fc69d47e6008923c6b6be0732dccc78a1e20b13de6f7aa939f47abb042e",
+  "note": "Referencia visual definitiva aprobada por el usuario; no acredita una versión nueva de la API de Figma.",
+  "currentAudit": {
+    "readDate": "2026-12-07",
+    "source": "official-figma-mcp",
+    "inventory": "figma-refs/private/2026-12-07/inventory.json",
+    "frames": [
+      "3:2",
+      "94:8",
+      "106:8",
+      "141:2",
+      "143:91"
+    ],
+    "version": null,
+    "lastModified": null,
+    "note": "Referencia actual para el incremento solicitado; la aprobación adjunta anterior se conserva como historial."
+  }
+}

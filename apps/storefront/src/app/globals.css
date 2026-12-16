@@ -1,0 +1,145 @@
+
+@import "../styles/header.css";
+@import "../styles/benefits.css";
+@import "../styles/catalog.css";
+@import "../styles/footer.css";
+@import "../styles/detail.css";
+@import "../styles/screens.css";
+
+:root {
+  --brand: #23398a;
+  --ink: #000;
+  --muted: #d9d9d9;
+  --paper: #fff;
+  --font: 'Source Sans 3 Variable','Source Sans 3',Arial,sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,input,select {
+  font: inherit;
+}
+
+button,a,input {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  cursor: pointer;
+}
+
+img {
+  vertical-align: middle;
+}
+
+button:focus-visible,a:focus-visible,input:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 5px;
+}
+
+p,h1,h2,h3 {
+  margin: 0;
+}
+
+.site-shell {
+  max-width: 1440px;
+  margin-inline: auto;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+.site-shell>main {
+  flex: 1;
+}
+
+.sr-only,.skip-link:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link:focus {
+  position: absolute;
+  left: 16px;
+  top: 8px;
+  padding: 8px 12px;
+  background: white;
+  z-index: 20;
+}
+
+.brand-hero {
+  height: 533px;
+  background: var(--brand);
+  width: 100%;
+}
+
+@media (min-width:1441px) {
+
+  body {
+    background: #fafafa;
+  }
+
+  .site-shell {
+    background: white;
+  }
+}
+
+@media (max-width:768px) {
+
+  .brand-hero {
+    height: clamp(220px,37vw,350px);
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Desktop reference is a 1440px composition. Scale it consistently on tablets
+   instead of shrinking some columns while retaining desktop section heights. */
+@media (min-width:769px) and (max-width:1439px) {
+  .site-shell { width: 1440px; max-width: none; zoom: calc(100vw / 1440px); }
+  .site-search { width: 336px; left: 52px; }
+  .header-actions { right: 49px; }
+  .product-grid { margin-inline: auto; column-gap: 31px; }
+  .store-benefits { padding: 62px 70px 0 95px; gap: 20px; }
+  .benefit { gap: 16px; flex: none !important; }
+  .benefit h2 { font-size: 20px; }
+  .benefit p { font-size: 15px; }
+  .benefit:first-child { width: 325px; }
+  .benefit:nth-child(2) { width: 360px; }
+  .benefit:nth-child(3) { width: 317px; }
+}
+
+
+

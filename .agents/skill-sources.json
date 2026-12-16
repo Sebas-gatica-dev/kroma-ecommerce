@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "installedAt": "2026-11-29",
+  "note": "Procedencia adicional; skills-lock.json del instalador original se conserva sin cambios.",
+  "skills": {
+    "sdd-work-unit": {
+      "sourceType": "local-copy-adapted",
+      "source": "C:/Users/Pc/Documents/www/sgdev-sdd-library/skills/sdd-work-unit",
+      "adaptation": "Confirmaciones portables Codex/OpenCode; se conservan roles, plantillas y modelo heredado"
+    },
+    "kroma-figma": { "sourceType": "project", "source": ".agents/skills/kroma-figma" },
+    "figma": {
+      "sourceType": "github",
+      "source": "openai/skills",
+      "commit": "49f948faa9258a0c61caceaf225e179651397431",
+      "path": "skills/.curated/figma",
+      "requires": "Herramientas del MCP oficial de Figma para el flujo completo"
+    },
+    "figma-implement-design": {
+      "sourceType": "github",
+      "source": "openai/skills",
+      "commit": "49f948faa9258a0c61caceaf225e179651397431",
+      "path": "skills/.curated/figma-implement-design",
+      "requires": "Herramientas del MCP oficial de Figma para el flujo completo"
+    }
+  }
+}

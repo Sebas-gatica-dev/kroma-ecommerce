@@ -1,0 +1,145 @@
+name: ${KROMA_PROJECT_NAME:-kroma-vps}
+
+x-wordpress-environment: &wordpress-environment
+  WORDPRESS_DB_HOST: db:3306
+  WORDPRESS_DB_NAME: ${MARIADB_DATABASE:?configure deploy/.env}
+  WORDPRESS_DB_USER: ${MARIADB_USER:?configure deploy/.env}
+  WORDPRESS_DB_PASSWORD: ${MARIADB_PASSWORD:?configure deploy/.env}
+  WORDPRESS_DEBUG: "0"
+  KROMA_WP_URL: ${KROMA_WORDPRESS_URL:?configure deploy/.env}
+  KROMA_ENVIRONMENT: ${KROMA_ENVIRONMENT:-staging}
+  KROMA_REVALIDATE_SECRET: ${KROMA_REVALIDATE_SECRET:?configure deploy/.env}
+  KROMA_REVALIDATE_URL: http://storefront:3000/api/revalidate
+  WORDPRESS_CONFIG_EXTRA: |
+    define('WP_HOME', getenv('KROMA_WP_URL'));
+    define('WP_SITEURL', getenv('KROMA_WP_URL'));
+    define('WP_ENVIRONMENT_TYPE', getenv('KROMA_ENVIRONMENT'));
+    define('WP_DEBUG_LOG', false);
+    define('WP_DEBUG_DISPLAY', false);
+    define('DISALLOW_FILE_EDIT', true);
+    define('WP_MEMORY_LIMIT', '256M');
+    define('AUTOMATIC_UPDATER_DISABLED', true);
+
+services:
+  db:
+    image: mariadb:11.4@sha256:3142de550b6cd60c30636e2b260eb2f923fe10a5675e88dc86a8ea09eacda8c5
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${MARIADB_DATABASE:?configure deploy/.env}
+      MARIADB_USER: ${MARIADB_USER:?configure deploy/.env}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD:?configure deploy/.env}
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:?configure deploy/.env}
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./.local/db-backup.cnf:/run/secrets/kroma-backup.cnf:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  wordpress:
+    image: wordpress:php8.3-apache@sha256:5514072bf6fadd563e98959724880fbc0afb99455a8644e878d373aabf7706d5
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${KROMA_WORDPRESS_PORT:-18180}:80"
+    environment: *wordpress-environment
+    volumes:
+      - wp_core:/var/www/html
+      - wp_content:/var/www/html/wp-content
+      - ../wordpress/wp-content/mu-plugins:/var/www/html/wp-content/mu-plugins:ro
+      - ../wordpress/php/uploads.ini:/usr/local/etc/php/conf.d/zz-kroma.ini:ro
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1',80)?0:1);"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  storefront:
+    image: kroma-storefront:${KROMA_RELEASE:-local}
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.storefront
+    restart: unless-stopped
+    depends_on:
+      wordpress:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${KROMA_STOREFRONT_PORT:-13000}:3000"
+    environment:
+      WOOCOMMERCE_URL: http://wordpress
+      WOOCOMMERCE_PUBLIC_URL: ${KROMA_WORDPRESS_URL:?configure deploy/.env}
+      WOOCOMMERCE_TIMEOUT_MS: "15000"
+      KROMA_REVALIDATE_SECRET: ${KROMA_REVALIDATE_SECRET:?configure deploy/.env}
+      KROMA_RELEASE: ${KROMA_RELEASE:-local}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health',{signal:AbortSignal.timeout(5000)}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 6s
+      retries: 12
+
+  wpcli:
+    profiles: ["tools"]
+    image: wordpress:cli-php8.3@sha256:fc50189ac8d3256891d0d964f8d80cf62189eb6262f53c7fd8bfc40debd71029
+    # Container root can read the host-owned private bootstrap file (0600).
+    # Every WP-CLI invocation below explicitly uses --allow-root; no host sudo.
+    user: "0:0"
+    environment:
+      <<: *wordpress-environment
+      WP_CLI_CACHE_DIR: /tmp/wp-cli-cache
+    volumes:
+      - wp_core:/var/www/html
+      - wp_content:/var/www/html/wp-content
+      - ../wordpress/wp-content/mu-plugins:/var/www/html/wp-content/mu-plugins:ro
+      - ../wordpress/php/uploads.ini:/usr/local/etc/php/conf.d/zz-kroma.ini:ro
+      - ./php:/opt/kroma/deploy:ro
+      - ./.local:/opt/kroma/state
+
+  code-tools:
+    profiles: ["tools"]
+    image: node:24-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530
+    working_dir: /repo
+    environment:
+      WOOCOMMERCE_URL: http://wordpress
+      WOOCOMMERCE_PUBLIC_URL: ${KROMA_WORDPRESS_URL:?configure deploy/.env}
+      NEXT_TELEMETRY_DISABLED: "1"
+    volumes:
+      - ..:/repo
+      - tools_node_modules:/repo/node_modules
+      - storefront_node_modules:/repo/apps/storefront/node_modules
+      - tools_npm_cache:/root/.npm
+      - opencode_config:/root/.config/opencode
+      - opencode_data:/root/.local/share/opencode
+    command: ["node", "--version"]
+
+  proxy:
+    profiles: ["public"]
+    image: caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      KROMA_STORE_DOMAIN: ${KROMA_STORE_DOMAIN:-}
+      KROMA_WORDPRESS_DOMAIN: ${KROMA_WORDPRESS_DOMAIN:-}
+      KROMA_TLS_EMAIL: ${KROMA_TLS_EMAIL:-}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  db_data: {}
+  wp_core: {}
+  wp_content: {}
+  caddy_data: {}
+  caddy_config: {}
+  tools_node_modules: {}
+  storefront_node_modules: {}
+  tools_npm_cache: {}
+  opencode_config: {}
+  opencode_data: {}

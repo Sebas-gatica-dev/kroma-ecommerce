@@ -1,0 +1,34 @@
+{
+  "name": "kroma-ecommerce",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Fundación SDD portable para KROMA: WordPress, Gutenberg, WooCommerce y Next.js",
+  "type": "module",
+  "engines": {
+    "node": ">=20.20.0"
+  },
+  "scripts": {
+    "check": "node scripts/check-project.mjs",
+    "check:online": "node scripts/check-project.mjs --online",
+    "setup:figma": "node scripts/import-figma-key.mjs",
+    "mcp:figma": "node scripts/figma-mcp.mjs",
+    "mcp:check": "node scripts/check-figma-mcp.mjs",
+    "figma:sync": "node scripts/sync-figma.mjs",
+    "figma:cycle": "node scripts/figma-cycle.mjs",
+    "test:figma-cycle": "node --test tests/figma-cycle/*.test.mjs",
+    "ui:check": "node scripts/check-storefront-browser.mjs",
+    "storefront:dev": "npm run dev --prefix apps/storefront",
+    "storefront:build": "npm run build --prefix apps/storefront",
+    "storefront:check": "npm run typecheck --prefix apps/storefront && npm run lint --prefix apps/storefront && npm test --prefix apps/storefront"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "ajv": "8.20.0",
+    "figma-developer-mcp": "0.13.2",
+    "playwright-core": "1.65.1",
+    "smol-toml": "1.9.1"
+  },
+  "overrides": {
+    "@modelcontextprotocol/sdk": "$@modelcontextprotocol/sdk"
+  }
+}

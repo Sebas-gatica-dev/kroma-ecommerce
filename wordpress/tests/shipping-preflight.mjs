@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import { readFile, writeFile } from 'node:fs/promises';
+import { request } from 'playwright-core';
+const base='http://localhost:8080';
+const ids=JSON.parse(await readFile(new URL('../.local/test-ids.json',import.meta.url),'utf8'));
+const api=await request.newContext({baseURL:base,timeout:120000});
+let checks=0;
+const check=(x,m)=>{assert.ok(x,m);checks++;console.log('PASS '+m);};
+try {
+ const url='/?kroma-checkout=1&items='+encodeURIComponent(JSON.stringify([{product_id:ids.products.frame_1,quantity:1}]));
+ const preview=await api.get(url);check(preview.status()===200,'Selección disponible');
+ const token=(await preview.text()).match(/name="token" value="([a-f0-9]{64})"/)?.[1];
+ const confirm=await api.post('/?kroma-checkout=1',{headers:{Origin:base},form:{token}});check(confirm.status()===200,'Carrito preparado sin pedido');
+ const quote=await api.get('/?kroma-shipping=1');check(quote.status()===200,'Formulario de envío disponible');
+ const html=await quote.text();const shippingToken=html.match(/name="token" value="([a-f0-9]{64})"/)?.[1];
+ check(html.includes('sintéticas')&&!!shippingToken,'Simulación explícita y token ligado a sesión');
+ const form={token:shippingToken,state:'C',city:'Ciudad de prueba',postcode:'1000'};
+ check((await api.post('/?kroma-shipping=1',{headers:{Origin:'https://evil.invalid'},form})).status()===403,'Origen ajeno rechazado');
+ check((await api.post('/?kroma-shipping=1',{headers:{Origin:base},form:{...form,token:'fake'}})).status()===403,'Token inválido rechazado');
+ check((await api.post('/?kroma-shipping=1',{headers:{Origin:base},form:{...form,postcode:'<invalid>'}})).status()===400,'Código postal inválido rechazado');
+ const result=await api.post('/?kroma-shipping=1',{headers:{Origin:base},form});check(result.status()===200,'Destino válido calculado');
+ const text=await result.text();check(text.includes('SDD-TEST tarifa sintética')&&text.includes('123'), 'Tarifa del método nativo WooCommerce presente');
+ let cart=await (await api.get('/wp-json/wc/store/v1/cart')).json();
+ check(cart.shipping_rates.some(p=>p.shipping_rates.some(r=>r.price==='12345')),'Store API confirma tarifa en unidades menores ARS');
+ const outside=await api.post('/?kroma-shipping=1',{headers:{Origin:base},form:{...form,postcode:'9000'}});
+ check(outside.status()===200&&(await outside.text()).includes('No hay métodos'),'Destino sin cobertura no se declara gratis');
+ cart=await (await api.get('/wp-json/wc/store/v1/cart')).json();check(cart.items.length===1&&cart.items[0].id===ids.products.frame_1,'Cálculo no cambia productos');
+ const report={date:new Date().toISOString(),environment:'local WooCommerce, tarifa sintética',checks,result:'passed',scope:'shipping calculation; no carrier connection, orders or payments'};
+ await writeFile(new URL('../.local/shipping-preflight-result.json',import.meta.url),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report));
+} finally {await api.dispose();}

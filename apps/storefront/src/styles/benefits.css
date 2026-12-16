@@ -1,0 +1,92 @@
+.store-benefits {
+  height: 220px;
+  padding: 62px 70px 0 95px;
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.benefit {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.benefit h2 {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 25px;
+  white-space: nowrap;
+  margin-top: 1px;
+}
+
+.benefit p {
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 21px;
+}
+
+.benefit:first-child {
+  width: 325px;
+}
+
+.benefit:nth-child(2) {
+  width: 360px;
+}
+
+.benefit:nth-child(3) {
+  width: 317px;
+}
+
+@media (max-width:1279px) and (min-width:769px) {
+
+  .store-benefits {
+    padding-inline: 6.6%;
+    gap: 24px;
+  }
+
+  .benefit {
+    gap: 12px;
+  }
+
+  .benefit h2 {
+    font-size: 18px;
+  }
+
+  .benefit p {
+    font-size: 14px;
+  }
+
+  .benefit:first-child,.benefit:nth-child(2),.benefit:nth-child(3) {
+    width: auto;
+    flex: 1;
+  }
+
+  .benefit img {
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width:768px) {
+
+  .store-benefits {
+    height: auto;
+    display: grid;
+    gap: 24px;
+    padding: 38px 24px 44px;
+  }
+
+  .benefit:first-child,.benefit:nth-child(2),.benefit:nth-child(3) {
+    width: auto;
+  }
+
+  .benefit h2 {
+    font-size: 19px;
+    line-height: 25px;
+  }
+
+  .benefit p {
+    font-size: 15px;
+    line-height: 21px;
+  }
+}

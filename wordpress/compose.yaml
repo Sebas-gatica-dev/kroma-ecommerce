@@ -1,0 +1,106 @@
+# KROMA · entorno local WordPress + WooCommerce (D-01 a D-04, D-09).
+# Contrato de referencia: specs/002-catalog-admin/plan.md §"Entorno local".
+# Este archivo no contiene secretos: los valores viven en wordpress/.env (ignorado por Git).
+name: kroma
+
+services:
+  db:
+    image: mariadb:11.4@sha256:3142de550b6cd60c30636e2b260eb2f923fe10a5675e88dc86a8ea09eacda8c5
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${MARIADB_DATABASE:-kroma}
+      MARIADB_USER: ${MARIADB_USER:-kroma}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD:?falta MARIADB_PASSWORD en wordpress/.env}
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:?falta MARIADB_ROOT_PASSWORD en wordpress/.env}
+    volumes:
+      # 3306 no se publica al host (D-02).
+      - "db_data:/var/lib/mysql"
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  wordpress:
+    image: wordpress:php8.3-apache@sha256:5514072bf6fadd563e98959724880fbc0afb99455a8644e878d373aabf7706d5
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:80"
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_NAME: ${MARIADB_DATABASE:-kroma}
+      WORDPRESS_DB_USER: ${MARIADB_USER:-kroma}
+      WORDPRESS_DB_PASSWORD: ${MARIADB_PASSWORD:?falta MARIADB_PASSWORD en wordpress/.env}
+      WORDPRESS_DEBUG: "1"
+      # Configuración sin editar core (D-03). WP_DEBUG solo en local.
+      WORDPRESS_CONFIG_EXTRA: |
+        define('WP_HOME', 'http://localhost:8080');
+        define('WP_SITEURL', 'http://localhost:8080');
+        define('WP_ENVIRONMENT_TYPE', 'local');
+        define('WP_DEBUG_LOG', true);
+        define('WP_DEBUG_DISPLAY', false);
+        define('DISALLOW_FILE_EDIT', true);
+        define('WP_MEMORY_LIMIT', '256M');
+        define('FS_METHOD', 'direct');
+        define('AUTOMATIC_UPDATER_DISABLED', true);
+      # Placeholders de T-05 (D-12). Vacíos hasta que exista el receptor del storefront.
+      KROMA_REVALIDATE_SECRET: ${KROMA_REVALIDATE_SECRET:-}
+      KROMA_REVALIDATE_URL: ${KROMA_REVALIDATE_URL:-}
+    volumes:
+      - "wp_core:/var/www/html"
+      - "./wp-content:/var/www/html/wp-content"
+      - "./php/uploads.ini:/usr/local/etc/php/conf.d/zz-kroma.ini:ro"
+    # host.docker.internal para que T-05 alcance el storefront en el host (Docker Desktop).
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 80) ? 0 : 1);"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  wpcli:
+    image: wordpress:cli-php8.3@sha256:fc50189ac8d3256891d0d964f8d80cf62189eb6262f53c7fd8bfc40debd71029
+    # Misma versión de PHP que el servicio web; sin PHP en el host (D-01).
+    user: "33:33"
+    depends_on:
+      db:
+        condition: service_healthy
+      wordpress:
+        condition: service_healthy
+    environment:
+      WP_CLI_CACHE_DIR: /tmp/wp-cli-cache
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_NAME: ${MARIADB_DATABASE:-kroma}
+      WORDPRESS_DB_USER: ${MARIADB_USER:-kroma}
+      WORDPRESS_DB_PASSWORD: ${MARIADB_PASSWORD:?falta MARIADB_PASSWORD en wordpress/.env}
+      WORDPRESS_DEBUG: "1"
+      WORDPRESS_CONFIG_EXTRA: |
+        define('WP_HOME', 'http://localhost:8080');
+        define('WP_SITEURL', 'http://localhost:8080');
+        define('WP_ENVIRONMENT_TYPE', 'local');
+        define('WP_DEBUG_LOG', true);
+        define('WP_DEBUG_DISPLAY', false);
+        define('DISALLOW_FILE_EDIT', true);
+        define('WP_MEMORY_LIMIT', '256M');
+        define('FS_METHOD', 'direct');
+        define('AUTOMATIC_UPDATER_DISABLED', true);
+      KROMA_REVALIDATE_SECRET: ${KROMA_REVALIDATE_SECRET:-}
+      KROMA_REVALIDATE_URL: ${KROMA_REVALIDATE_URL:-}
+    volumes:
+      - "wp_core:/var/www/html"
+      - "./wp-content:/var/www/html/wp-content"
+      - "./php/uploads.ini:/usr/local/etc/php/conf.d/zz-kroma.ini:ro"
+      # Helpers PHP versionados que se ejecutan con `wp eval-file` (fixtures).
+      - "./bin:/opt/kroma/bin:ro"
+      - "./tests:/opt/kroma/tests:ro"
+      - "./.local:/opt/kroma/local"
+    # Mantiene el servicio vivo para `docker compose exec`; WP-CLI se invoca con bin/wp.ps1.
+    command: ["tail", "-f", "/dev/null"]
+
+volumes:
+  db_data: {}
+  wp_core: {}

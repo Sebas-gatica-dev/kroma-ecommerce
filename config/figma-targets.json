@@ -1,0 +1,279 @@
+{
+  "unit": "specs/004-figma-storefront",
+  "targets": [
+    {
+      "id": "tokens",
+      "title": "Ajustar tokens y reglas de layout del diseño",
+      "nodeIds": [
+        "3:2",
+        "12:25"
+      ],
+      "files": [
+        "apps/storefront/src/app/globals.css"
+      ],
+      "requirements": [
+        "RF-03",
+        "RF-08"
+      ],
+      "acceptance": [
+        "Conservar Source Sans 3 y azul #23398a del contexto",
+        "No cambiar datos comerciales ni añadir dependencias",
+        "Verificar 1440px y 390px sin desborde"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "header",
+      "title": "Actualizar encabezado, buscador y navegación",
+      "nodeIds": [
+        "7:23",
+        "42:107",
+        "42:115",
+        "61:86",
+        "4:7",
+        "6:8",
+        "6:12",
+        "61:5",
+        "42:126",
+        "42:138",
+        "61:87",
+        "42:123",
+        "42:122",
+        "42:142"
+      ],
+      "files": [
+        "apps/storefront/src/components/site-header.tsx",
+        "apps/storefront/src/styles/header.css"
+      ],
+      "requirements": [
+        "RF-03",
+        "RF-07"
+      ],
+      "acceptance": [
+        "Usar logo e iconos originales locales en los mismos lugares",
+        "Búsqueda y navegación deben funcionar por teclado",
+        "Conservar enlaces de cuenta/carrito del servidor WooCommerce"
+      ],
+      "dependsOn": [
+        "tokens"
+      ]
+    },
+    {
+      "id": "benefits",
+      "title": "Actualizar fila de beneficios",
+      "nodeIds": [
+        "61:88",
+        "15:77",
+        "15:78",
+        "15:81",
+        "15:83",
+        "15:96",
+        "15:101"
+      ],
+      "files": [
+        "apps/storefront/src/components/store-benefits.tsx",
+        "apps/storefront/src/styles/benefits.css"
+      ],
+      "requirements": [
+        "RF-03",
+        "RF-04"
+      ],
+      "acceptance": [
+        "Conservar los tres iconos y jerarquía de texto",
+        "No anunciar cuotas con débito ni financiación no comprobada en el catálogo real"
+      ],
+      "dependsOn": [
+        "header"
+      ]
+    },
+    {
+      "id": "catalog",
+      "title": "Actualizar composición de catálogo y tarjetas",
+      "nodeIds": [
+        "15:75",
+        "14:35",
+        "12:26",
+        "12:27",
+        "12:29",
+        "12:31",
+        "12:33",
+        "15:43",
+        "15:45",
+        "15:47",
+        "15:48",
+        "15:50",
+        "15:51",
+        "15:53",
+        "15:54",
+        "15:61",
+        "15:62",
+        "15:63",
+        "15:64",
+        "15:65",
+        "15:66",
+        "15:67",
+        "15:68",
+        "15:69",
+        "15:70",
+        "15:71",
+        "15:72",
+        "15:73"
+      ],
+      "files": [
+        "apps/storefront/src/components/home-catalog.tsx",
+        "apps/storefront/src/components/product-card.tsx",
+        "apps/storefront/src/styles/catalog.css"
+      ],
+      "requirements": [
+        "RF-03",
+        "RF-04",
+        "RF-07"
+      ],
+      "acceptance": [
+        "Cuatro columnas a 1440px y dos en móvil",
+        "Precio y productos reales desde WooCommerce",
+        "No sustituir interfaz por la captura ni inventar productos comerciales"
+      ],
+      "dependsOn": [
+        "benefits"
+      ]
+    },
+    {
+      "id": "footer",
+      "title": "Actualizar pie y marcas originales",
+      "nodeIds": [
+        "61:85",
+        "65:110",
+        "61:93",
+        "61:92",
+        "61:91",
+        "61:103",
+        "61:98",
+        "61:97",
+        "61:105",
+        "61:101",
+        "61:104",
+        "65:114",
+        "65:106",
+        "65:108",
+        "65:116",
+        "65:117",
+        "65:118",
+        "65:119",
+        "65:120",
+        "65:121",
+        "65:122",
+        "65:123",
+        "65:124",
+        "65:125",
+        "65:126",
+        "65:127",
+        "65:128",
+        "65:131"
+      ],
+      "files": [
+        "apps/storefront/src/components/site-footer.tsx",
+        "apps/storefront/src/styles/footer.css"
+      ],
+      "requirements": [
+        "RF-03",
+        "RF-04"
+      ],
+      "acceptance": [
+        "Usar recursos locales de las marcas y tamaños del contexto",
+        "Verificar cada recurso sin URL temporal de Figma",
+        "Comparar captura renderizada en el mismo viewport"
+      ],
+      "dependsOn": [
+        "catalog"
+      ]
+    },
+    {
+      "requirements": [
+        "RF-10"
+      ],
+      "id": "listing",
+      "acceptance": [
+        "Doce espacios solo en preview; catálogo sin duplicados",
+        "Orden y paginación reales"
+      ],
+      "title": "Listado del frame94:8",
+      "files": [
+        "apps/storefront/src/app/productos/page.tsx",
+        "apps/storefront/src/app/design-preview/catalog/page.tsx",
+        "apps/storefront/src/styles/screens.css"
+      ],
+      "nodeIds": [
+        "94:8"
+      ],
+      "dependsOn": [
+        "catalog"
+      ]
+    },
+    {
+      "requirements": [
+        "RF-11"
+      ],
+      "id": "product-detail",
+      "acceptance": [
+        "Galería y cantidad accesibles",
+        "Precio e identidad de WooCommerce"
+      ],
+      "title": "Detalle del frame106:8",
+      "files": [
+        "apps/storefront/src/components/product-detail.tsx",
+        "apps/storefront/src/app/productos/[slug]/page.tsx"
+      ],
+      "nodeIds": [
+        "106:8"
+      ],
+      "dependsOn": [
+        "listing"
+      ]
+    },
+    {
+      "requirements": [
+        "RF-12"
+      ],
+      "id": "cart-drawer",
+      "acceptance": [
+        "Guardar solo IDs y cantidades",
+        "Reconsultar datos y excluir respuestas obsoletas",
+        "Quitar, cambiar cantidad, Escape y retorno de foco"
+      ],
+      "title": "Carrito del frame141:2",
+      "files": [
+        "apps/storefront/src/components/cart-provider.tsx",
+        "apps/storefront/src/lib/cart.ts",
+        "apps/storefront/src/app/api/cart/quote/route.ts"
+      ],
+      "nodeIds": [
+        "141:2"
+      ],
+      "dependsOn": [
+        "product-detail"
+      ]
+    },
+    {
+      "requirements": [
+        "RF-13"
+      ],
+      "id": "checkout-preview",
+      "acceptance": [
+        "Solo preview de diseño",
+        "No crear pedidos ni cotizaciones ficticias"
+      ],
+      "title": "Referencia parcial envío143:91",
+      "files": [
+        "apps/storefront/src/app/design-preview/checkout/page.tsx",
+        "apps/storefront/src/styles/checkout-preview.css"
+      ],
+      "nodeIds": [
+        "143:91"
+      ],
+      "dependsOn": [
+        "cart-drawer"
+      ]
+    }
+  ]
+}

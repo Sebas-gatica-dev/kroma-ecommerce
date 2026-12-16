@@ -1,0 +1,70 @@
+# Revisión independiente: catálogo local
+
+Fecha: 2026-11-29. Unidad: `002-catalog-admin`. Alcance: revisión de T-01 y de la implementación local T-02. Reviewer no cambió specs, credenciales, contenedores ni archivos de implementación; solo este informe.
+
+**Veredicto: aprobada la entrega local T-01/T-02 con el alcance comprobado.** No quedan hallazgos bloqueantes de esta revisión dentro de ese alcance. La unidad 002 completa continúa abierta: T-03/T-04/T-05 y el checkout dependiente de 003 no están implementados ni acreditados.
+
+## Resultado de la revisión documental
+
+T-01 define un alcance implementable. Coordinator corrigió la separación entre Store API de origen y contrato normalizado de Next.js, retiró la garantía de frescura durante una caída de WordPress y precisó los permisos efectivos. T-02 incluye pruebas de servidor, REST, formulario nativo y navegador real; los casos de precio/imagen inválidos conservan el producto anterior y existe guardado nativo válido comprobado.
+
+| ID | Prioridad / estado | Ubicación observada | Hallazgo y corrección propuesta |
+| --- | --- | --- | --- |
+| RC-01 | P1 · corregido en contrato; prueba de T-05 pendiente | `spec.md` RF-03; `plan.md` D-12 y contrato de caché; `tasks.md` T-05 | `revalidate: 300` no garantiza contenido de antigüedad máxima de 300 s ni una actualización mientras WordPress está detenido. El vencimiento dispara revalidación con demanda; un fallo conserva datos anteriores. Coordinator precisó intento tras el intervalo con origen disponible y stale identificado/fallo recuperable ante caída; retiró la prueba imposible con WordPress detenido. |
+| RC-02 | P1 · corregido en contrato; aceptación real de T-02 pendiente | `plan.md` D-10, ejemplo y reglas; `tasks.md` aceptación T-02 n.º 4 y 5 | La respuesta raw de Store API y la vista normalizada de T-03 tienen campos y estados diferentes. Coordinator precisó `is_in_stock`/`is_on_backorder` en origen, derivación de `stockStatus` en Next.js y la diferencia entre colección por slug `200 []` y detalle por ID `404`. El comportamiento se comprobará contra la versión instalada. |
+| RC-03 | P1 · resuelto con prueba local | `plan.md` D-07 y tabla de roles; `tasks.md` aceptación T-02 n.º 6 | WooCommerce concede `edit_users` a `shop_manager` mediante `user_has_cap`, aunque no figure entre las capacidades guardadas del rol. El contrato y MU restringen el permiso efectivo preservando al administrador. La suite inicial verificó `user_can($manager, 'edit_user', $customerId) = false`, POST de edición HTTP 403 y datos del cliente inmutables. La creación específica de clientes se trata por separado en RC-07. |
+| RC-04 | P2 · límite de T-03 a conservar; no bloquea T-02 | `spec.md` RF-04; `plan.md` reglas de catálogo | Las exclusiones están en la sección de vista normalizada y se verifican en T-03. La Store API pública de origen puede incluir `sku`, `low_stock_remaining`, cantidades en el texto y productos con contraseña con descripciones redactadas. No afirmar que una respuesta normalizada filtrada modifica también el origen público. Una restricción adicional en origen requeriría especificarla y probarla. |
+| RC-05 | P2 · corregido en contrato; mapeo de T-03 pendiente | `plan.md` ejemplo normalizado (`updatedAt`, dimensiones de imagen) | Coordinator precisó dimensiones y `updatedAt` como `null` si el origen no entrega metadata verificable, y prohibió usar hora de consulta como modificación del producto. El mapeo real se verificará al implementar T-03. |
+| RC-06 | P2 · resuelto documentalmente | `plan.md` D-05/D-06 y `wordpress/versions.md` | El manifiesto registra versiones instaladas, comandos, fecha, tag y digest, y la consulta previa a las APIs oficiales. El archivo público de releases de WordPress y el directorio WooCommerce consultados por Reviewer confirman 7.1.5 y 11.3.1 como estables actuales en esta fecha; coinciden con el manifiesto. PHP 8.3/MariaDB 11.4 se describen como líneas base. Next.js consta pendiente de T-03. |
+| RC-07 | P1 · resuelto con prueba HTTP local | `mu-plugins/kroma-media/catalog-rules.php`, filtro de capacidades | La versión inicial revocaba `create_users` pero no `create_customers`, capacidad que WooCommerce 11.3.1 utiliza en `POST /wc/v3/customers`. Implementer añadió la revocación. El focalizado final pasó la comprobación efectiva y POST HTTP 403 con conteo de clientes inmutable; Reviewer contrastó código y reporte. El administrador conserva acceso. |
+| RC-08 | P1 · resuelto con cuatro requests locales reales | Carga REST/nativa de 11 MiB y 13 MiB, RF-02/RF-06 | El rechazo inicial tenía código genérico/causa incorrecta y la primera suite no comprobaba el motivo. El preflight nuevo traduce el límite de archivo y el POST descartado por PHP a HTTP 413 `kroma_upload_too_large`. Reviewer leyó `upload-size-latest.json` y `native-upload-size-latest.json`: 11 MiB informa 10 MiB por archivo y 13 MiB informa 12 MiB total, tanto en REST como con cookie en el endpoint nativo. |
+
+Las referencias de ubicación corresponden al contenido revisado de T-01; Coordinator puede actualizar líneas o formulaciones al integrar las correcciones.
+
+## Comprobaciones necesarias de T-02
+
+Estos fueron los riesgos comprobados durante la implementación. Las pruebas y los límites observados se registran aquí para no atribuir una cobertura mayor a los resultados.
+
+1. **Validación antes de normalización.** `WC_Product` normaliza los precios y el administrador de WooCommerce también formatea la entrada. Un valor como `abc`, vacío o negativo debe rechazarse a partir de la entrada original antes de perder su forma. Probar una actualización que cambie simultáneamente título/descripción y precio inválido; comparar título, contenido, estado y metas antes/después, no solamente el precio.
+2. **Conservación del producto completo.** En el editor nativo, WordPress y WooCommerce guardan partes de la entidad en distintos pasos. Rechazar desde un hook tardío de metadatos no demuestra que `wp_posts` conserve título/estado. La suite comprobó REST, CRUD y POST nativo con snapshots de la entidad. El focalizado también pasó un POST nativo válido con nonces reales y verificación de título, descripción, precio, galería y estado persistidos. No se atribuye una prueba HTTP independiente de edición rápida; la edición masiva nativa quedó explícitamente fuera del MVP y bloqueada.
+3. **Publicación y media.** Probar imagen destacada y cada imagen de galería sin `alt`, y editar el `alt` de una imagen ya vinculada a producto publicado. Precisar si el contrato impide ese cambio o cómo conserva la regla de publicación; la biblioteca multimedia tiene un ciclo de guardado propio.
+4. **Carga MIME y tamaño reales.** Verificar contenido del archivo, extensión y respuesta HTTP con JPEG/PNG/WebP válidos, SVG/GIF/TXT y exceso de 10 MiB. El error PHP por `post_max_size` puede ocurrir antes de WordPress. No declarar que un filtro de extensiones prueba contenido o atomicidad.
+5. **Carga de MU-plugins.** WordPress solo incluye automáticamente PHP en la raíz de `mu-plugins/`; los subdirectorios necesitan un loader. Coordinator agregó loaders propios a las zonas de T-04/T-05. La implementación incluye `mu-plugins/kroma-media.php`; los rechazos específicos de KROMA y el guardado válido de T-02 acreditan su ejecución efectiva.
+6. **Versiones reales y evidencia.** Las comprobaciones deben mencionar comando, fecha, entorno y resultado. Una prueba `wp eval-file` sirve para reglas del objeto pero no sustituye un submit del formulario para acreditar UX y atomicidad. No usar una prueba con permisos de administrador como prueba de `shop_manager`.
+7. **Edición masiva.** El preflight inicial reconocía formulario de producto y edición rápida, mientras el flujo masivo utiliza otra ruta/nonce. Implementer retiró la acción masiva del menú y agregó rechazo antes de escribir para peticiones nativas con nonce válido. El focalizado pasó HTTP 400 y snapshot sin cambios; `wordpress/tests/README.md` documenta la restricción. Reviewer no ejecutó cambios masivos.
+
+## Ajustes futuros que no bloquean el arranque de T-02
+
+- `allowed_block_types_all` limita la selección del editor; por sí solo no impide guardar bloques no permitidos por REST/importaciones. RF-07 dice «solo se guardan»: T-04 debe aplicar validación de guardado o ajustar el criterio para distinguir selección, almacenamiento heredado y renderer.
+- D-13 menciona altura con límite superior y atributos de layout permitidos sin fijarlos. Definir esos valores al iniciar T-04; no marcar la validación de atributos verificada solo por tener una lista de nombres de bloques.
+- La implementación de `compose.yaml` ya limita el puerto a `127.0.0.1:8080:80`; la revisión del archivo confirma el ajuste frente al ejemplo inicial. La comprobación de servicio corresponde al registro de T-02.
+- WordPress genera tamaños derivados y puede usar una versión escalada como imagen principal en cargas grandes. Distinguir preservar el original de evitar toda transformación; no afirmar ausencia de escalado por no añadir código propio de recorte.
+
+## Evidencia integrada observada
+
+| Evidencia | Resultado y alcance |
+| --- | --- |
+| `wordpress/versions.md` | Instancia registrada con WordPress 7.1.5, WooCommerce 11.3.1, PHP 8.3.37, MariaDB 11.4.14 y WP-CLI 2.12.0; fuentes y digests presentes. |
+| `wordpress/.local/verify-20261129201227329.md` y su JSON | Reviewer leyó 15/15 PASS sin fallos: entorno, permisos iniciales, cargas HTTP reales, CRUD/publicación REST, galería, conservación de alt, Store API, rechazos por rol/tipo/tamaño/precio, formulario nativo negativo y limpieza. La suite inicial no incluye los añadidos posteriores de `create_customers`, formulario nativo válido y guardia masiva. |
+| `wordpress/.local/screenshots/product-created.png` | Inspección visual del Reviewer: editor de WordPress con sesión `sdd-shop-manager`, producto sintético `SDD-TEST-UI`, aviso de publicación, descripción, precio 25000.00 e imagen destacada. Coordinator reportó creación en navegador real y consulta Store API con precio menor `2500000` ARS; esa consulta no se ejecutó de nuevo por Reviewer. |
+| `wordpress/.local/crud-latest.json` | Tres escenarios CRUD reales con `passed: true`: publicación incompleta, precios inválidos y retirada de destacada, conservando los datos previos. Reviewer leyó el resumen; son pruebas de objeto PHP y no sustituyen los recorridos HTTP. |
+| `wordpress/.local/upload-size-latest.json` y `native-upload-size-latest.json` | Cuatro rechazos reales (11/13 MiB por cada transporte), todos HTTP 413 y motivo correcto, comprobados por Reviewer. RC-08 resuelto. |
+| `wordpress/.local/verify-20261129202052418.md` y su JSON | Reviewer leyó el focalizado `changed`: 9/9 PASS sin fallos. Incluye permisos efectivos, creación de clientes denegada sin mutación, cargas válidas, publicación REST, errores que conservan el producto, guardado nativo válido, guardia masiva y limpieza de fixtures efímeros. No se suma 15+9 como si fueran 24 pruebas únicas: hay comprobaciones compartidas. |
+| Cierre de autenticación y fixtures | Implementer informó salida 0 y revocación de application passwords. Reviewer comprobó que `wordpress/.local/verify-auth.json` ya no existe; el reporte final confirma limpieza acotada de fixtures efímeros y conservación de fixtures base. No se inspeccionaron valores de credenciales. |
+
+La evidencia corresponde a desarrollo local real. Ninguna fila acredita el storefront Next.js, revalidación, bloques, cuotas, pagos ni despliegue. Los archivos privados de prueba no se copian a documentación versionable.
+
+## Fuentes primarias consultadas
+
+- [Productos de Store API](https://developer.woocommerce.com/docs/apis/store-api/resources-endpoints/products/): separa colección y detalle por ID/slug, campos públicos y tratamiento de productos con contraseña.
+- [Esquema oficial ProductSchema de WooCommerce](https://woocommerce.github.io/code-reference/files/woocommerce-src-storeapi-schemas-v1-productschema.html): origen de campos de stock, SKU y datos de respuesta.
+- [Permisos efectivos de Shop Manager en el código oficial](https://github.com/woocommerce/woocommerce/blob/trunk/plugins/woocommerce/includes/wc-user-functions.php): concesión dinámica y límites de edición de clientes.
+- [Permisos REST de clientes de WooCommerce](https://github.com/woocommerce/woocommerce/blob/trunk/plugins/woocommerce/includes/wc-rest-functions.php): `create_customers` gobierna la creación de clientes; se contrastó con el mismo archivo de la versión instalada 11.3.1.
+- [Creación de roles de WooCommerce](https://woocommerce.github.io/code-reference/files/woocommerce-includes-class-wc-install.html): capacidades persistidas de los roles. Debe contrastarse con la versión instalada.
+- [Setters de WC_Product](https://woocommerce.github.io/code-reference/files/woocommerce-includes-abstracts-abstract-wc-product.html) y [guardados del administrador WooCommerce](https://woocommerce.github.io/code-reference/files/woocommerce-includes-admin-class-wc-admin-post-types.html): normalización de precios, que requiere verificar entrada original.
+- [ISR de Next.js](https://nextjs.org/docs/app/guides/incremental-static-regeneration): revalidación con demanda y conservación de la última respuesta correcta ante errores.
+- [MU-plugins de WordPress](https://developer.wordpress.org/advanced-administration/plugins/mu-plugins/): carga exclusiva de archivos PHP en la raíz y uso de loaders para subdirectorios.
+- [Escalado de imágenes grandes de WordPress](https://developer.wordpress.org/reference/hooks/big_image_size_threshold/): versión escalada y posibilidad de configurar el umbral.
+- [Releases oficiales de WordPress](https://wordpress.org/download/releases/) y [directorio oficial de WooCommerce](https://wordpress.org/plugins/woocommerce/): contrastados con las versiones 7.1.5 y 11.3.1 registradas por el instalador.
+
+Las fuentes de código de referencia/trunk describen el comportamiento consultado; la aceptación final debe verificar la versión que realmente se instale en Docker. No se han ejecutado transacciones ni operaciones de producción.

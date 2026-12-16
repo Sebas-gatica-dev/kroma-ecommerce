@@ -1,0 +1,15 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "sdd-coordinator",
+  "mcp": {
+    "servers": {
+      "figma": {
+        "type": "local",
+        "command": ["node", "scripts/figma-mcp.mjs"],
+        "cwd": ".",
+        "protocol": "legacy",
+        "timeout": { "startup": 30000, "catalog": 30000, "execution": 90000 }
+      }
+    }
+  }
+}

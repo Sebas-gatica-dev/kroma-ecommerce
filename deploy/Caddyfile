@@ -1,0 +1,13 @@
+{
+	email {$KROMA_TLS_EMAIL}
+}
+
+{$KROMA_STORE_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy storefront:3000
+}
+
+{$KROMA_WORDPRESS_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy wordpress:80
+}
