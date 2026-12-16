@@ -1,6 +1,6 @@
 # WordPress y WooCommerce locales
 
-Implementa T-02 de `specs/002-catalog-admin`. Requiere Docker Desktop en ejecución y PowerShell; PHP y WP-CLI se ejecutan dentro de contenedores. El proyecto Compose se llama `kroma`, publica únicamente `127.0.0.1:8080` y no publica MariaDB. No modifica otros proyectos Docker.
+Implementa T-02 de `specs/002-catalog-admin`. Requiere Docker Desktop en ejecución y PowerShell 7 (también en macOS); PHP y WP-CLI se ejecutan dentro de contenedores. El proyecto Compose se llama `kroma`, publica únicamente `127.0.0.1:8080` y no publica MariaDB. No modifica otros proyectos Docker.
 
 ## Arranque
 
@@ -9,6 +9,14 @@ Desde la raíz del repositorio:
 ```powershell
 .\wordpress\bin\up.ps1
 ```
+
+En macOS, con Docker Desktop y PowerShell 7 instalados, ejecuta desde la raíz:
+
+```sh
+pwsh -NoLogo -NoProfile -File ./wordpress/bin/up.ps1
+```
+
+El lanzador genera las credenciales locales de forma aleatoria en el primer arranque; no se deben copiar a Git. La ejecución en macOS todavía requiere validación en el dispositivo destino.
 
 El primer arranque genera `wordpress/.env` y `wordpress/.local/credentials.json`, crea WordPress y activa WooCommerce 11.3.1. Después crea o restablece exclusivamente los fixtures identificados como `SDD-TEST`. Los arranques posteriores conservan las contraseñas y los volúmenes. `up.ps1` restablece los datos de esos fixtures; no utilizar sus productos como catálogo definitivo.
 

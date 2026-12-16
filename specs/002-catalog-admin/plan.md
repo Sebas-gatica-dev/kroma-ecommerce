@@ -1,6 +1,6 @@
 # Plan
 
-**Unidad** `002-catalog-admin` · **Fecha** 2026-11-29 · **Estado** T-01 y T-02 verificadas localmente; storefront e integración pendientes
+**Unidad** `002-catalog-admin` · **Fecha** 2026-11-29 · **Estado** T-01 a T-05 verificadas localmente; T-06 revisión integrada y T-07 validación macOS pendientes
 
 ## Estrategia
 
@@ -15,6 +15,7 @@ Instalar WordPress/WooCommerce en un entorno local aislado sobre Docker Desktop,
 | RF-05 | Capacidades por rol y frontera servidor/navegador | Intentar escritura como anónimo y como `customer`; buscar secretos en bundle y respuestas. |
 | RF-07 | Lista de bloques permitidos y fallback de bloque desconocido | Renderizar bloques representativos, un bloque fuera de lista y contenido con `core/html`. |
 | RF-09 | Stock y precio autoritativos en WooCommerce | Cambiar stock/precio tras agregar al carrito y comprobar revalidación en checkout. |
+| RF-10 | Arranque documentado de WordPress y catálogo en macOS | Ejecutar PowerShell 7 y Next.js en el Mac destino; confirmar URLs, credenciales locales y ausencia de secretos versionados. |
 
 ## Decisiones cerradas
 
@@ -74,6 +75,7 @@ volumes: { db_data: {}, wp_core: {} }
 - **Revalidación desde el contenedor al host**: `KROMA_REVALIDATE_URL=http://host.docker.internal:3000/api/revalidate` (Docker Desktop Windows). Requiere `extra_hosts: ["host.docker.internal:host-gateway"]` si el DNS interno no resuelve; se documenta el resultado real.
 - **Configuración comercial de prueba**: moneda `ARS` (`woocommerce_currency`), impuestos desactivados y sin zonas de envío. Es configuración de entorno, no política comercial; ver cuestiones abiertas de `spec.md`.
 - **Permalinks**: estructura `/%postname%/` para que el slug sea ruta estable.
+- **macOS**: Docker Desktop, PowerShell 7 y Node.js 20.20+ son requisitos del host. Se reutilizan `wordpress/bin/up.ps1` y los defaults de WooCommerce; el primer arranque genera credenciales privadas en `wordpress/.local/`. La guía de inicio está en `README.md`. Su ejecución real en el Mac de destino es evidencia pendiente.
 
 ## Roles, capacidades y usuarios (D-07, D-08)
 

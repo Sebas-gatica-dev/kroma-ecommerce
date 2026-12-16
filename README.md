@@ -1,6 +1,6 @@
 # KROMA ecommerce
 
-Proyecto con desarrollo guiado por especificaciones (SDD), agentes para **Codex y OpenCode** y conexión de lectura al Figma de KROMA. Incluye la fundación, las specs y un backend local WordPress/WooCommerce. El storefront Next.js y los pagos se implementan en los siguientes incrementos.
+Proyecto con desarrollo guiado por especificaciones (SDD), agentes para **Codex y OpenCode** y conexión de lectura al Figma de KROMA. Incluye un backend local WordPress/WooCommerce y un storefront Next.js para catálogo. Los pagos reales siguen pendientes de integración y verificación.
 
 ## Inicio
 
@@ -50,7 +50,7 @@ Los cuatro roles son Coordinator, Planner, Implementer y Reviewer. Heredan el pr
 | Unidad | Alcance | Estado |
 | --- | --- | --- |
 | [001-project-foundation](specs/001-project-foundation/spec.md) | Configuración, skills, conexión Figma, metodología y planificación | Consultar pruebas y revisión de la unidad |
-| [002-catalog-admin](specs/002-catalog-admin/spec.md) | WordPress, Gutenberg, WooCommerce, productos, precios, descripciones, imágenes y Next.js | T-01/T-02 verificadas localmente; Next.js pendiente |
+| [002-catalog-admin](specs/002-catalog-admin/spec.md) | WordPress, Gutenberg, WooCommerce, productos, precios, descripciones, imágenes y Next.js | T-01 a T-05 verificadas localmente; revisión integrada y prueba macOS pendientes |
 | [003-payments-ar](specs/003-payments-ar/spec.md) | Crédito, cuotas, débito, Mercado Pago, notificaciones y conciliación | Pendiente de integración y pruebas |
 | [004-figma-storefront](specs/004-figma-storefront/spec.md) | Implementación incremental de los frames, assets, tokens y comparación visual | Pendiente de implementación |
 
@@ -94,16 +94,35 @@ WooCommerce base cuesta **USD 0** y no requiere una suscripción mensual. WooCom
 | `npm run mcp:check` | Arranque MCP, descubrimiento de herramientas y lectura autenticada real de KROMA |
 | `npm run figma:sync -- --node 3:2 --image` | Lectura REST, snapshot estructurado y exportación PNG |
 
-`npm run check` valida la fundación; las pruebas funcionales de WordPress se ejecutan con el helper indicado abajo. La evidencia y limitaciones están en `testing.md` y `review.md` de cada unidad. Next.js todavía no está instalado y no existe un comando `npm run dev` para el storefront.
+`npm run check` valida la fundación; las pruebas funcionales de WordPress se ejecutan con el helper indicado abajo. Para el storefront, instala sus dependencias y usa `npm --prefix apps/storefront run dev` (ver [README de storefront](apps/storefront/README.md)).
 
 ## Entorno local WordPress
 
-Requiere Docker Desktop activo. Desde esta raíz:
+Requiere Docker Desktop activo. En Windows, desde esta raíz:
 
 ```powershell
 .\wordpress\bin\up.ps1
 .\wordpress\bin\verify.ps1
 ```
+
+### Arranque rápido en macOS
+
+Instala Docker Desktop y PowerShell 7 (`brew install --cask powershell`), inicia Docker Desktop y abre una terminal en la raíz del repositorio. El primer arranque genera contraseñas aleatorias para WordPress y MariaDB:
+
+```sh
+pwsh -NoLogo -NoProfile -File ./wordpress/bin/up.ps1
+```
+
+Las credenciales de administrador se guardan localmente en `wordpress/.local/credentials.md`; `.local/` y `.env` están excluidos de Git. No copies credenciales de otro equipo ni las añadas a esta rama.
+
+Para una prueba del catálogo Next.js, en otra terminal de la raíz:
+
+```sh
+npm --prefix apps/storefront ci
+npm --prefix apps/storefront run dev
+```
+
+Abre [http://localhost:3000](http://localhost:3000); WordPress está en [http://localhost:8080/wp-admin/](http://localhost:8080/wp-admin/). Requiere Node.js 20.20 o superior. Esto prueba el catálogo local, no pagos ni Mercado Pago. La ejecución de estos comandos en macOS queda pendiente de validación en el dispositivo destino.
 
 El administrador está en [http://localhost:8080/wp-admin/](http://localhost:8080/wp-admin/). Para productos se utiliza `sdd-shop-manager`; las contraseñas generadas están únicamente en `wordpress/.local/credentials.md`, excluido de Git. El código propio valida precios, imágenes JPEG/PNG/WebP de hasta 10 MiB y texto alternativo; las pruebas comprueban permisos efectivos y rechazos sin modificar el producto anterior.
 

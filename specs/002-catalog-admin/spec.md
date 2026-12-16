@@ -2,7 +2,7 @@
 
 **Unidad** `002-catalog-admin`  
 **Fecha** 2026-11-29  
-**Estado** T-01 a T-05 verificadas en alcance local; T-06 pendiente de revisión integrada
+**Estado** T-01 a T-05 verificadas en alcance local; T-06 pendiente de revisión integrada y T-07 pendiente de validación macOS
 **Pedido** Permitir que un administrador cargue imágenes y cree productos con precio y descripción, y que la tienda Next.js consuma el catálogo de WooCommerce.  
 **Alcance vigente** Backend local y storefront Next.js: administración, validaciones, contrato público, listado/detalle, bloques y revalidación. T-03 fue contrastada nuevamente el 2026-11-30 contra WooCommerce real. Checkout y pagos corresponden a la unidad 003.
 
@@ -19,6 +19,7 @@
 | RF-07 | Dado contenido editorial de una página, cuando un editor lo modifica en Gutenberg | Solo se guardan los bloques de la lista soportada; el render en Next.js reproduce esos bloques con atributos permitidos y trata un bloque desconocido según el contrato, sin HTML activo. |
 | RF-08 | Dado un error de la API de catálogo o una imagen ausente | La interfaz distingue carga, catálogo vacío, fallo recuperable y producto inexistente; no inventa productos ni presenta un precio cacheado como confirmación de compra. |
 | RF-09 | Dado inventario administrado en WooCommerce, cuando cambia stock o un comprador intenta adquirir un agotado | La tienda presenta el estado y WooCommerce vuelve a validar stock y precio al formar el pedido; el navegador nunca es autoridad del importe final. |
+| RF-10 | Dado un Mac con Docker Desktop, PowerShell 7 y Node.js instalados, cuando se siguen los pasos de arranque local | WordPress y el storefront de catálogo quedan disponibles en localhost; las credenciales de prueba se generan y persisten en archivos locales excluidos de Git, sin requerir credenciales compartidas o versionadas. |
 
 ## Contratos que fijan el resultado
 
@@ -44,6 +45,7 @@ Cada requisito depende de una decisión cerrada en [plan.md](plan.md). Un cambio
 - Descripciones y precios son campos editables; no se asume OCR ni generación automática de fichas desde imágenes.
 - La interfaz se implementa desde la evidencia Figma de `004-figma-storefront`; no se inventan pantallas administrativas personalizadas.
 - Ningún archivo versionable contiene credenciales, claves de WooCommerce, tokens de Figma ni contraseñas de usuarios de prueba.
+- El arranque en macOS usa los lanzadores PowerShell existentes; no copia secretos desde otro equipo. La compatibilidad documentada debe verificarse en el Mac de destino antes de declararse probada.
 
 ## Decisiones cerradas en T-01
 

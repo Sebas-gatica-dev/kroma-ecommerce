@@ -11,6 +11,8 @@ npm --prefix apps/storefront ci
 npm --prefix apps/storefront run dev
 ```
 
+Los mismos comandos funcionan desde macOS o Linux con Node.js 20.20 o superior. Asegúrate de que WordPress esté activo en `http://localhost:8080` antes de abrir el catálogo.
+
 Abrir `http://localhost:3000`. `WOOCOMMERCE_URL` es una variable **solo de servidor**, con valor local predeterminado `http://localhost:8080`; en contenedores puede ser `http://wordpress`. No hace falta una clave administrativa para la Store API pública. Se puede copiar `.env.example` a `.env.local` sin versionarlo. `WOOCOMMERCE_TIMEOUT_MS` admite 100–30000 ms, predeterminado 10000 ms.
 
 `WOOCOMMERCE_PUBLIC_URL` establece el origen que sí puede abrir el navegador: se usa en enlaces de cuenta/carrito y al reescribir imágenes de uploads provenientes de un origen interno/loopback de WordPress. No se reescriben CDN externas. Los paths opcionales `WOOCOMMERCE_ACCOUNT_PATH` y `WOOCOMMERCE_CART_PATH` tienen valores `/my-account/` y `/cart/`; las páginas deben existir en WooCommerce, no se simula su funcionalidad en Next.js.

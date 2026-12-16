@@ -11,8 +11,9 @@ Contratos vigentes: decisiones D-01 a D-15 de [plan.md](plan.md). Un cambio de c
 | T-04 | Implementer / contenido | RF-07 | T-01 (resuelta), T-02, T-03 (scaffold) | `wordpress/wp-content/mu-plugins/kroma-blocks.php`, `apps/storefront/src/lib/blocks.ts`, pruebas asociadas | Allowlist aplicada en WordPress y en el renderer; bloques permitidos equivalentes, bloque desconocido tratado según D-13 y auditoría de páginas existentes sin HTML activo. | Verificada |
 | T-05 | Implementer / integración | RF-03, RF-09 | T-02, T-03 | `wordpress/wp-content/mu-plugins/kroma-revalidate.php`, `wordpress/wp-content/mu-plugins/kroma-revalidate/**`, `apps/storefront/src/app/api/revalidate/**`, `apps/storefront/src/lib/revalidate.ts` | Webhook firmado que invalida etiquetas admitidas, rechaza firma inválida, evento desconocido, cuerpo manipulado, exceso de tamaño y duplicados; fallback de 300 s comprobado. Checkout de RF-09 se cierra con `003-payments-ar`. | Verificada |
 | T-06 | Reviewer | RF-01 a RF-09 | T-02, T-03, T-04, T-05; `003-payments-ar` para el criterio de checkout | `specs/002-catalog-admin/testing.md`, `review.md` | Matriz funcional y negativa contrastada con evidencia por requisito, entorno declarado (local, simulación, sandbox) y hallazgos corregidos o abiertos explícitamente. | Pendiente |
+| T-07 | Coordinator / Reviewer | RF-10 | T-02, T-03 | `README.md`, `wordpress/README.md`, `apps/storefront/README.md`, esta unidad | Guía Mac documentada; arranque WordPress y storefront observado en el Mac destino, URLs y credenciales locales comprobadas sin exponer sus valores. | Pendiente |
 
-Estados: **Pendiente**, **En curso**, **Verificada**, **Bloqueada**. T-01 está verificada documentalmente y T-02 mediante pruebas locales reales. T-03 a T-06 no se consideran completadas por disponer del backend.
+Estados: **Pendiente**, **En curso**, **Verificada**, **Bloqueada**. T-01 está verificada documentalmente; T-02 a T-05 tienen evidencia local en `testing.md`. T-06 permanece pendiente de revisión integrada y T-07 de ejecución en el Mac destino.
 
 ## T-01: criterio cumplido
 
